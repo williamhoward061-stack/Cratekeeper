@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f6f5f1">
+<title>CrateKeeper — Your vinyl collection</title>
+<style>
+:root{--bg:#f6f5f1;--paper:#fffefa;--ink:#242521;--muted:#85867e;--line:#e8e6df;--accent:#66745e;--accent-dark:#4f5d48;--soft:#eeefe9;--danger:#a54d42;--shadow:0 12px 35px rgba(38,39,32,.06)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.app{max-width:1120px;margin:auto;padding:28px 26px 60px}
+header{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:8px 0 30px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:39px;height:39px;border-radius:50%;background:var(--ink);display:grid;place-items:center;color:#f7f5ef;font-size:20px}
+.brand h1{font-size:20px;letter-spacing:-.7px;margin:0;font-weight:750}
+.brand p{margin:3px 0 0;color:var(--muted);font-size:11px;letter-spacing:1.5px;text-transform:uppercase}
+.primary{border:0;background:var(--ink);color:white;padding:12px 17px;border-radius:9px;font-weight:600;font-size:13px}
+.primary:hover{background:var(--accent-dark)}
+.hero{padding:34px 0 27px;display:flex;justify-content:space-between;align-items:end;gap:20px}
+.eyebrow{font-size:11px;color:var(--accent);font-weight:700;letter-spacing:1.8px;text-transform:uppercase}
+.hero h2{font-size:clamp(27px,5vw,39px);letter-spacing:-1.7px;margin:8px 0 5px;font-weight:700}
+.hero p{color:var(--muted);margin:0;font-size:14px}
+.stats{display:flex;gap:30px;padding-bottom:3px}
+.stat strong{display:block;font-size:24px;letter-spacing:-1px}
+.stat span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+.toolbar{display:flex;gap:10px;align-items:center;margin:8px 0 24px}
+.search{position:relative;flex:1}
+.search input{width:100%;padding:13px 14px 13px 40px;border:1px solid var(--line);border-radius:9px;background:var(--paper);outline:none;color:var(--ink)}
+.search:before{content:"⌕";position:absolute;left:14px;top:7px;font-size:23px;color:var(--muted)}
+.search input:focus,.field input:focus,.field select:focus,.field textarea:focus{border-color:#9aa58f;box-shadow:0 0 0 3px rgba(102,116,94,.10)}
+.toolbar select{padding:13px 35px 13px 12px;border:1px solid var(--line);border-radius:9px;background:var(--paper);color:var(--ink);outline:none}
+.collection-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.collection-head h3{margin:0;font-size:14px;font-weight:700}
+.collection-head span{font-size:12px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:23px 17px}
+.record{min-width:0;cursor:pointer}
+.cover{aspect-ratio:1/1;background:#e8e6df;border-radius:7px;overflow:hidden;position:relative;box-shadow:var(--shadow)}
+.cover img{width:100%;height:100%;object-fit:cover;display:block}
+.cover .placeholder{height:100%;display:grid;place-items:center;color:#9a9b92;font-size:38px;background:linear-gradient(145deg,#e9e7df,#dcded5)}
+.record h4{font-size:13px;margin:10px 0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.record .artist{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.record .meta{font-size:10px;color:#99998f;margin-top:7px;text-transform:uppercase;letter-spacing:.7px}
+.empty{grid-column:1/-1;text-align:center;padding:65px 20px;background:var(--paper);border:1px dashed #d9d7ce;border-radius:12px}
+.empty .vinyl{font-size:36px;margin-bottom:12px}
+.empty h3{margin:0 0 7px;font-size:17px}
+.empty p{margin:0 0 18px;color:var(--muted);font-size:13px}
+.overlay{position:fixed;inset:0;background:rgba(27,28,24,.42);display:none;align-items:center;justify-content:center;padding:18px;z-index:5}
+.overlay.show{display:flex}
+.modal{width:min(100%,510px);max-height:92vh;overflow:auto;background:var(--paper);border-radius:15px;padding:25px;box-shadow:0 20px 70px rgba(0,0,0,.18)}
+.modal-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.modal h3{margin:0;font-size:20px;letter-spacing:-.5px}
+.close{border:0;background:var(--soft);width:32px;height:32px;border-radius:50%;font-size:20px;color:var(--ink)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field.full{grid-column:1/-1}
+.field label{font-size:11px;color:#696b63;font-weight:650;letter-spacing:.5px}
+.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:11px;background:white;outline:none;color:var(--ink);font-size:13px}
+.field textarea{resize:vertical;min-height:70px}
+.actions{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:20px}
+.secondary,.delete{border:1px solid var(--line);background:transparent;color:var(--ink);padding:10px 13px;border-radius:8px;font-size:12px;font-weight:600}
+.delete{color:var(--danger);border-color:#ead7d3;margin-right:auto}
+.detail-cover{width:150px;aspect-ratio:1;background:#e8e6df;border-radius:8px;overflow:hidden;margin-bottom:18px}
+.detail-cover img{width:100%;height:100%;object-fit:cover}
+.detail-cover .placeholder{height:100%;display:grid;place-items:center;font-size:38px;color:#999}
+.detail-title{font-size:24px;letter-spacing:-.8px;margin:0 0 4px}
+.detail-artist{color:var(--muted);margin:0 0 18px;font-size:14px}
+.detail-list{border-top:1px solid var(--line);padding-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.detail-list span{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;display:block;margin-bottom:4px}
+.detail-list strong{font-size:13px;font-weight:600}
+footer{text-align:center;color:#a2a197;font-size:11px;margin-top:55px}
+@media(max-width:800px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.app{padding:17px 16px 45px}header{padding-bottom:20px}.brand h1{font-size:18px}.primary{padding:11px 13px}.hero{display:block;padding:28px 0 20px}.stats{margin-top:21px;gap:25px}.stat strong{font-size:21px}.toolbar{flex-wrap:wrap}.search{flex-basis:100%}.toolbar select{flex:1}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 13px}.modal{padding:20px}.form-grid{gap:11px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="logo">◉</div>
+      <div><h1>CrateKeeper</h1><p>Your record collection</p></div>
+    </div>
+    <button class="primary" id="addTop">＋ Add record</button>
+  </header>
+  <section class="hero">
+    <div><div class="eyebrow">The personal archive</div><h2>Your collection.</h2><p>A home for the records you love.</p></div>
+    <div class="stats">
+      <div class="stat"><strong id="totalCount">0</strong><span>Records</span></div>
+      <div class="stat"><strong id="artistCount">0</strong><span>Artists</span></div>
+      <div class="stat"><strong id="yearCount">—</strong><span>Oldest year</span></div>
+    </div>
+  </section>
+  <div class="toolbar">
+    <div class="search"><input id="search" type="search" placeholder="Search your collection…"></div>
+    <select id="genreFilter"><option value="">All genres</option></select>
+    <select id="sort"><option value="added">Recently added</option><option value="artist">Artist A–Z</option><option value="title">Album A–Z</option><option value="year">Release year</option></select>
+  </div>
+  <div class="collection-head"><h3>All records</h3><span id="showing">0 records</span></div>
+  <main class="grid" id="grid"></main>
+  <footer>CRATEKEEPER · MADE FOR MUSIC LOVERS</footer>
+</div>
+
+<div class="overlay" id="formOverlay">
+  <section class="modal" role="dialog" aria-modal="true" aria-labelledby="formTitle">
+    <div class="modal-top"><h3 id="formTitle">Add a record</h3><button class="close" id="closeForm" aria-label="Close">×</button></div>
+    <form id="recordForm">
+      <div class="form-grid">
+        <div class="field full"><label for="title">ALBUM TITLE *</label><input id="title" required maxlength="100" placeholder="e.g. The Dark Side of the Moon"></div>
+        <div class="field full"><label for="artist">ARTIST *</label><input id="artist" required maxlength="100" placeholder="e.g. Pink Floyd"></div>
+        <div class="field"><label for="year">RELEASE YEAR</label><input id="year" type="number" min="1900" max="2100" placeholder="1973"></div>
+        <div class="field"><label for="genre">GENRE</label><input id="genre" maxlength="40" placeholder="Progressive rock"></div>
+        <div class="field"><label for="format">FORMAT</label><select id="format"><option>LP</option><option>12-inch</option><option>7-inch</option><option>10-inch</option><option>EP</option><option>Box set</option><option>Other</option></select></div>
+        <div class="field"><label for="condition">CONDITION</label><select id="condition"><option>Not specified</option><option>Mint (M)</option><option>Near Mint (NM)</option><option>Very Good Plus (VG+)</option><option>Very Good (VG)</option><option>Good (G)</option><option>Fair (F)</option></select></div>
+        <div class="field full"><label for="art">COVER ART URL (OPTIONAL)</label><input id="art" type="url" placeholder="https://…"></div>
+        <div class="field full"><label for="notes">NOTES (OPTIONAL)</label><textarea id="notes" maxlength="500" placeholder="Where you bought it, pressing details, memories…"></textarea></div>
+      </div>
+      <div class="actions"><button type="button" class="secondary" id="cancelForm">Cancel</button><button class="primary" type="submit">Save record</button></div>
+    </form>
+  </section>
+</div>
+
+<div class="overlay" id="detailOverlay">
+  <section class="modal" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+    <div class="modal-top"><div class="eyebrow">Record details</div><button class="close" id="closeDetail" aria-label="Close">×</button></div>
+    <div id="detailContent"></div>
+    <div class="actions"><button class="delete" id="deleteRecord">Delete</button><button class="secondary" id="editRecord">Edit record</button><button class="primary" id="doneDetail">Done</button></div>
+  </section>
+</div>
+<script>
+(() => {
+  const KEY = "cratekeeper.records.v1";
+  let records = load();
+  let editingId = null;
+  let selectedId = null;
+  const $ = id => document.getElementById(id);
+  function load(){ try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch { return []; } }
+  function save(){ localStorage.setItem(KEY, JSON.stringify(records)); }
+  function escapeHTML(value=""){ return String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+  function cover(record, large=false){
+    const fallback = `<div class="placeholder">◉</div>`;
+    if(!record.art) return fallback;
+    return `<img src="${escapeHTML(record.art)}" alt="Cover art for ${escapeHTML(record.title)}" onerror="this.parentElement.innerHTML='<div class=&quot;placeholder&quot;>◉</div>'">`;
+  }
+  function render(){
+    const query = $("search").value.trim().toLowerCase();
+    const genre = $("genreFilter").value;
+    const sort = $("sort").value;
+    let shown = records.filter(r => (!genre || r.genre === genre) &&
+      [r.title,r.artist,r.genre,r.year,r.format].join(" ").toLowerCase().includes(query));
+    shown.sort((a,b) => sort==="artist" ? a.artist.localeCompare(b.artist) :
+      sort==="title" ? a.title.localeCompare(b.title) :
+      sort==="year" ? (Number(a.year)||9999)-(Number(b.year)||9999) :
+      b.added-a.added);
+    $("grid").innerHTML = shown.length ? shown.map(r => `
+      <article class="record" data-id="${r.id}" tabindex="0" role="button" aria-label="View ${escapeHTML(r.title)} by ${escapeHTML(r.artist)}">
+        <div class="cover">${cover(r)}</div>
+        <h4>${escapeHTML(r.title)}</h4><div class="artist">${escapeHTML(r.artist)}</div>
+        <div class="meta">${escapeHTML(r.year || "Year unknown")} · ${escapeHTML(r.format)}</div>
+      </article>`).join("") : `
+      <div class="empty"><div class="vinyl">◉</div><h3>${records.length ? "No records found" : "Your crate is empty"}</h3>
+      <p>${records.length ? "Try another search or filter." : "Add your first record and start building your collection."}</p>
+      ${records.length ? "" : '<button class="primary" id="emptyAdd">＋ Add your first record</button>'}</div>`;
+    $("showing").textContent = `${shown.length} ${shown.length===1?"record":"records"}`;
+    $("totalCount").textContent = records.length;
+    $("artistCount").textContent = new Set(records.map(r=>r.artist.trim().toLowerCase())).size;
+    const years = records.map(r=>Number(r.year)).filter(y=>y>=1900);
+    $("yearCount").textContent = years.length ? Math.min(...years) : "—";
+    const genres = [...new Set(records.map(r=>r.genre).filter(Boolean))].sort();
+    const current = $("genreFilter").value;
+    $("genreFilter").innerHTML = '<option value="">All genres</option>' + genres.map(g=>`<option value="${escapeHTML(g)}">${escapeHTML(g)}</option>`).join("");
+    $("genreFilter").value = genres.includes(current) ? current : "";
+  }
+  function openForm(record=null){
+    editingId = record ? record.id : null;
+    $("formTitle").textContent = record ? "Edit record" : "Add a record";
+    $("recordForm").reset();
+    if(record){
+      ["title","artist","year","genre","format","condition","art","notes"].forEach(k=>$(k).value=record[k]||"");
+    }
+    $("formOverlay").classList.add("show");
+    $("title").focus();
+  }
+  function closeForm(){ $("formOverlay").classList.remove("show"); }
+  function openDetail(id){
+    const r = records.find(x=>x.id===id); if(!r) return;
+    selectedId=id;
+    $("detailContent").innerHTML = `<div class="detail-cover">${cover(r,true)}</div>
+      <h2 class="detail-title" id="detailTitle">${escapeHTML(r.title)}</h2><p class="detail-artist">${escapeHTML(r.artist)}</p>
+      <div class="detail-list">
+        <div><span>Release year</span><strong>${escapeHTML(r.year||"Not specified")}</strong></div>
+        <div><span>Genre</span><strong>${escapeHTML(r.genre||"Not specified")}</strong></div>
+        <div><span>Format</span><strong>${escapeHTML(r.format)}</strong></div>
+        <div><span>Condition</span><strong>${escapeHTML(r.condition)}</strong></div>
+      </div>${r.notes?`<p style="font-size:13px;line-height:1.6;color:#6e7068;margin:18px 0 0">${escapeHTML(r.notes)}</p>`:""}`;
+    $("detailOverlay").classList.add("show");
+  }
+  function closeDetail(){ $("detailOverlay").classList.remove("show"); }
+  $("addTop").addEventListener("click",()=>openForm());
+  $("closeForm").addEventListener("click",closeForm);
+  $("cancelForm").addEventListener("click",closeForm);
+  $("search").addEventListener("input",render);
+  $("genreFilter").addEventListener("change",render);
+  $("sort").addEventListener("change",render);
+  $("grid").addEventListener("click",e=>{const card=e.target.closest(".record");if(card)openDetail(card.dataset.id);if(e.target.id==="emptyAdd")openForm();});
+  $("grid").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList.contains("record")){e.preventDefault();openDetail(e.target.dataset.id);}});
+  $("recordForm").addEventListener("submit",e=>{
+    e.preventDefault();
+    const record={id:editingId||((crypto.randomUUID&&crypto.randomUUID())||String(Date.now())),added:Date.now()};
+    ["title","artist","year","genre","format","condition","art","notes"].forEach(k=>record[k]=$(k).value.trim());
+    if(editingId){const old=records.find(r=>r.id===editingId);record.added=old.added;records=records.map(r=>r.id===editingId?record:r);}
+    else records.push(record);
+    save();closeForm();render();
+  });
+  $("closeDetail").addEventListener("click",closeDetail);
+  $("doneDetail").addEventListener("click",closeDetail);
+  $("editRecord").addEventListener("click",()=>{const r=records.find(x=>x.id===selectedId);closeDetail();if(r)openForm(r);});
+  $("deleteRecord").addEventListener("click",()=>{
+    const r=records.find(x=>x.id===selectedId);
+    if(r&&confirm(`Delete “${r.title}” from your collection?`)){records=records.filter(x=>x.id!==selectedId);save();closeDetail();render();}
+  });
+  [$("formOverlay"),$("detailOverlay")].forEach(overlay=>overlay.addEventListener("click",e=>{if(e.target===overlay)overlay.classList.remove("show");}));
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeForm();closeDetail();}});
+  render();
+})();
+</script>
+</body>
+</html>
